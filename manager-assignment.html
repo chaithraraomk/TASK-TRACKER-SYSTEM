@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager - Assignment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+
+<header>
+  <h1>TaskTracker - Manager Assignment</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn">Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Create Assignment</h2>
+
+    <form id="assignForm">
+      <label>Assignment</label>
+      <textarea id="assignment" required></textarea>
+
+      <label>Assign to Team Leader</label>
+      <select id="assignedtoTL" required></select>
+
+      <label>Assign to Developer</label>
+      <select id="assignedtoD" required></select>
+
+      <label>Deadline</label>
+      <input type="date" id="deadline" required>
+
+      <input type="submit" value="Assign Task">
+    </form>
+
+    <p id="message"></p>
+  </section>
+</main>
+
+<script>
+const role = localStorage.getItem('role');
+const manager_id = localStorage.getItem('userid');
+
+// BLOCK NON-MANAGERS
+if (role !== 'manager') {
+  alert('Access Denied!');
+  window.location.href = 'index.html';
+}
+
+// LOAD TEAM LEADERS
+async function loadTeamLeaders() {
+  const res = await fetch('http://localhost:3000/users/teamleaders');
+  const data = await res.json();
+  if (data.success) {
+    data.users.forEach(u => {
+      assignedtoTL.innerHTML += `<option value="${u.userid}">${u.name}</option>`;
+    });
+  }
+}
+
+// LOAD DEVELOPERS
+async function loadDevelopers() {
+  const res = await fetch('http://localhost:3000/users/developers');
+  const data = await res.json();
+  if (data.success) {
+    data.users.forEach(u => {
+      assignedtoD.innerHTML += `<option value="${u.userid}">${u.name}</option>`;
+    });
+  }
+}
+
+loadTeamLeaders();
+loadDevelopers();
+
+// SUBMIT FORM
+document.getElementById('assignForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const res = await fetch('http://localhost:3000/assignment/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      manager_id,
+      assignment: assignment.value,
+      assignedtoTL: assignedtoTL.value,
+      assignedtoD: assignedtoD.value,
+      deadline: deadline.value,
+      role
+    })
+  });
+
+  const data = await res.json();
+  message.innerText = data.message;
+  message.style.color = data.success ? 'green' : 'red';
+
+  if (data.success) assignForm.reset();
+});
+</script>
+
+</body>
+</html>

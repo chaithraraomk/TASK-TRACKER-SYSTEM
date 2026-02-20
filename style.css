@@ -1,0 +1,272 @@
+/* ================== GLOBAL ================== */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #27304f, #020f20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #1e293b;
+  transition: background 0.5s ease;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+h1, h2, h3 {
+  text-align: center;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+p {
+  line-height: 1.7;
+  color: #475569;
+}
+
+/* ================== HEADER / NAVBAR ================== */
+header {
+  width: 100%;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  animation: slideDown 0.7s ease forwards;
+}
+
+header h1 {
+  font-size: 1.9rem;
+  letter-spacing: 1px;
+}
+
+nav a {
+  margin: 0 14px;
+  padding: 8px 20px;
+  font-weight: 500;
+  border-radius: 30px;
+  transition: all 0.35s ease;
+  position: relative;
+}
+
+nav a:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+}
+
+/* ================== MAIN CONTENT ================== */
+main {
+  width: 100%;
+  max-width: 1000px;
+  padding: 50px 20px;
+}
+
+/* ================== CARDS ================== */
+.card, .task-card {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 22px;
+  margin-bottom: 30px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s ease;
+}
+
+.card::before, .task-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right,
+    rgba(99,102,241,0.15),
+    transparent 60%);
+  pointer-events: none;
+}
+
+.card:hover, .task-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 55px rgba(0,0,0,0.15);
+}
+
+/* ================== BUTTONS ================== */
+/* ================== REFINED PROFESSIONAL BUTTONS ================== */
+button,
+.btn,
+input[type="submit"] {
+  background-color: #4f46e5;   /* calm indigo */
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+button:hover,
+.btn:hover,
+input[type="submit"]:hover {
+  background-color: #4338ca;
+  transform: translateY(-1px);
+}
+
+button:active,
+.btn:active,
+input[type="submit"]:active {
+  transform: translateY(0);
+}
+
+
+button::after, .btn::after, input[type="submit"]::after {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 120%;
+  top: -10%;
+  left: -110%;
+  background: linear-gradient(
+    120deg,
+    transparent,
+    rgba(255,255,255,0.4),
+    transparent
+  );
+  transition: 0.6s;
+}
+
+
+/* ================== FORMS ================== */
+form {
+  background: #fff;
+  padding: 40px;
+  border-radius: 26px;
+  max-width: 460px;
+  margin: 50px auto;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+  animation: fadeUp 0.8s ease forwards;
+}
+
+label {
+  font-weight: 500;
+  margin-top: 12px;
+  display: block;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 14px 18px;
+  margin: 10px 0 18px;
+  border-radius: 14px;
+  border: 2px solid #e5e7eb;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99,102,241,0.2);
+  outline: none;
+  transform: scale(1.02);
+}
+
+/* ================== BACK BUTTON ================== */
+.back-btn {
+  display: inline-block;
+  padding: 10px 26px;
+  border-radius: 30px;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 25px;
+  transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+  background: #dc2626;
+  transform: translateX(-4px);
+}
+
+/* ================== FOOTER ================== */
+footer {
+  width: 100%;
+  text-align: center;
+  padding: 25px;
+  color: #fff;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+  margin-top: auto;
+  border-top-left-radius: 30px;
+  border-top-right-radius: 30px;
+  box-shadow: 0 -8px 25px rgba(0,0,0,0.15);
+}
+
+/* ================== ANIMATIONS ================== */
+@keyframes slideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================== RESPONSIVE ================== */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  nav a {
+    margin: 6px;
+  }
+
+  form {
+    width: 95%;
+    padding: 30px;
+  }
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.data-table th {
+  background: #f4f6fb;
+  font-weight: bold;
+}
+
+.data-table tr:hover {
+  background: #f9f9ff;
+}
+
+.data-table td[colspan] {
+  text-align: center;
+  color: #666;
+}

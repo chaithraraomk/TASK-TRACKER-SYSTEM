@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register User - Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+<script>
+const role = localStorage.getItem('role');
+const name = localStorage.getItem('name');
+
+if (
+  role !== 'admin' ||
+  name.toLowerCase() !== 'chaithra'
+) {
+
+  alert('Unauthorized access!');
+  window.location.href = 'login.html';
+}
+</script>
+
+<header>
+  <h1>TaskTracker - Admin Panel</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+</header>
+
+<main>
+  <section class="card">
+    <button id="viewUsersBtn" style="margin-top:15px;">View Registered Users</button>
+
+<div id="usersPanel" style="display:none; margin-top:20px;">
+  <h3>Registered Users</h3>
+  <table border="1" width="100%">
+    <thead>
+  <tr>
+    <th>Name</th>
+    <th>Email</th>
+    <th>Role</th>
+    <th>Status</th>
+    <th>Assign</th>
+    <th>Action</th>
+  </tr>
+</thead>
+
+    <tbody id="usersTable"></tbody>
+  </table>
+</div>
+
+    <h2>Register New User</h2>
+    <form id="registerForm">
+    
+      <label for="name">User Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter user name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="Enter user email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+      <label for="role">Role</label>
+      <select id="role" name="role" required>
+        <option value="developer">Developer</option>
+        <option value="teamleader">Team Leader</option>
+        <option value="manager">Manager</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <input type="submit" value="Register User">
+    </form>
+    <p id="message" style="text-align:center; margin-top:15px;"></p>
+  </section>
+</main>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const role = document.getElementById('role').value;
+
+  const messageEl = document.getElementById('message');
+
+  try {
+    const res = await fetch('http://localhost:3000/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password, role })
+    });
+
+    const data = await res.json();
+    console.log('Server response:', data);
+
+    if(data.success){
+      messageEl.style.color = 'green';
+      messageEl.innerText = 'User registered successfully!';
+      setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+    } else {
+      messageEl.style.color = 'red';
+      messageEl.innerText = data.message;
+    }
+
+  } catch(err) {
+    console.error('Fetch error:', err);
+    messageEl.style.color = 'red';
+    messageEl.innerText = 'Cannot reach server. Is it running?';
+  }
+});
+</script>
+<script>
+document.getElementById('viewUsersBtn').addEventListener('click', async () => {
+  const panel = document.getElementById('usersPanel');
+  panel.style.display = 'block';
+
+  const res = await fetch('http://localhost:3000/admin/users');
+  const data = await res.json();
+
+  const tbody = document.getElementById('usersTable');
+  tbody.innerHTML = '';
+
+data.users.forEach(u => {
+  let assignUI = '-';
+
+  if (u.role === 'developer') {
+    assignUI = `
+      <select id="tl_${u.userid}"></select>
+      <button onclick="assignTL(${u.userid})">Assign TL</button>
+    `;
+    loadDropdown('teamleader', `tl_${u.userid}`);
+  }
+
+  if (u.role === 'teamleader') {
+    assignUI = `
+      <select id="mgr_${u.userid}"></select>
+      <button onclick="assignManager(${u.userid})">Assign Manager</button>
+    `;
+    loadDropdown('manager', `mgr_${u.userid}`);
+  }
+
+  tbody.innerHTML += `
+    <tr>
+      <td>${u.name}</td>
+      <td>${u.email}</td>
+      <td>${u.role}</td>
+      <td>${u.status}</td>
+      <td>${assignUI}</td>
+      <td>
+        <button onclick="updateStatus(${u.userid}, 'active')">Activate</button>
+        <button onclick="updateStatus(${u.userid}, 'inactive')">Deactivate</button>
+      </td>
+    </tr>
+  `;
+});
+
+});
+
+async function updateStatus(userid, status) {
+  await fetch('http://localhost:3000/admin/user-status', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userid, status })
+  });
+
+  alert('Status updated');
+  document.getElementById('viewUsersBtn').click(); // refresh
+}
+</script>
+
+<script>
+async function loadDropdown(role, selectId) {
+  const res = await fetch(`http://localhost:3000/admin/users-by-role/${role}`);
+  const data = await res.json();
+
+  const select = document.getElementById(selectId);
+  if (!select) return;
+
+  select.innerHTML = '<option value="">Select</option>';
+  data.users.forEach(u => {
+    select.innerHTML += `<option value="${u.userid}">${u.name}</option>`;
+  });
+}
+
+async function assignTL(userid) {
+  const teamleader_id = document.getElementById(`tl_${userid}`).value;
+  if (!teamleader_id) return alert('Select Team Leader');
+
+  await fetch('http://localhost:3000/admin/assign-user', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userid, teamleader_id })
+  });
+
+  alert('Team Leader assigned');
+}
+
+async function assignManager(userid) {
+  const manager_id = document.getElementById(`mgr_${userid}`).value;
+  if (!manager_id) return alert('Select Manager');
+
+  await fetch('http://localhost:3000/admin/assign-user', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userid, manager_id })
+  });
+
+  alert('Manager assigned');
+}
+</script>
+
+
+</body>
+</html>

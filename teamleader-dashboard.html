@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Team Leader Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+
+<header>
+  <h1>Team Leader Dashboard</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+
+</header>
+
+<main>
+
+<!-- TL TASKS COMPLETED -->
+<section class="card">
+  <h2>✅ My Tasks Completed</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Date</th><th>Task</th><th>Description</th><th>Time Spent</th>
+      </tr>
+    </thead>
+    <tbody id="tlCompleted"></tbody>
+  </table>
+</section>
+
+<!-- TL TASKS ASSIGNED -->
+<section class="card">
+  <h2>📌 Tasks Assigned to Me</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Assignment</th><th>Assigned By</th><th>Deadline</th>
+      </tr>
+    </thead>
+    <tbody id="tlAssigned"></tbody>
+  </table>
+</section>
+
+<!-- DEVELOPERS COMPLETED TASKS -->
+<section class="card">
+  <h2>👨‍💻 Developers – Tasks Completed</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Developer</th><th>Date</th><th>Task</th><th>Time Spent</th>
+      </tr>
+    </thead>
+    <tbody id="devCompleted"></tbody>
+  </table>
+</section>
+
+<!-- DEVELOPERS ASSIGNED TASKS -->
+<section class="card">
+  <h2>📋 Developers – Tasks Assigned</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Developer</th><th>Assignment</th><th>Deadline</th>
+      </tr>
+    </thead>
+    <tbody id="devAssigned"></tbody>
+  </table>
+</section>
+
+</main>
+
+<script>
+const userid = localStorage.getItem('userid');
+const role = localStorage.getItem('role');
+
+if (role !== 'teamleader') {
+  alert('Access Denied');
+  window.location.href = 'index.html';
+}
+
+/* =========================
+   TEAM LEADER – TASKS COMPLETED
+========================= */
+fetch(`http://localhost:3000/teamleader/completed-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById('tlCompleted');
+    if (!data.success || data.tasks.length === 0) {
+      table.innerHTML = `<tr><td colspan="4">No tasks completed</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      table.innerHTML += `
+        <tr>
+          <td>${t.date}</td>
+          <td>${t.tasks}</td>
+          <td>${t.description}</td>
+          <td>${t.timespent}</td>
+        </tr>`;
+    });
+  });
+
+/* =========================
+   TEAM LEADER – TASKS ASSIGNED
+========================= */
+fetch(`http://localhost:3000/teamleader/assigned-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById('tlAssigned');
+    if (!data.success || data.tasks.length === 0) {
+      table.innerHTML = `<tr><td colspan="3">No assignments</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      table.innerHTML += `
+        <tr>
+          <td>${t.assignment}</td>
+          <td>${t.assignedby}</td>
+          <td>${t.deadline}</td>
+        </tr>`;
+    });
+  });
+
+/* =========================
+   DEVELOPERS – TASKS COMPLETED (ONLY ASSIGNED BY TL)
+========================= */
+fetch(`http://localhost:3000/teamleader/developers/completed-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById('devCompleted');
+    if (!data.success || data.tasks.length === 0) {
+      table.innerHTML = `<tr><td colspan="4">No data</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      table.innerHTML += `
+        <tr>
+          <td>${t.name}</td>
+          <td>${t.date}</td>
+          <td>${t.tasks}</td>
+          <td>${t.timespent}</td>
+        </tr>`;
+    });
+  });
+
+/* =========================
+   DEVELOPERS – TASKS ASSIGNED (ONLY ASSIGNED BY TL)
+========================= */
+fetch(`http://localhost:3000/teamleader/developers/assigned-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById('devAssigned');
+    if (!data.success || data.tasks.length === 0) {
+      table.innerHTML = `<tr><td colspan="3">No data</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      table.innerHTML += `
+        <tr>
+          <td>${t.name}</td>
+          <td>${t.assignment}</td>
+          <td>${t.deadline}</td>
+        </tr>`;
+    });
+  });
+</script>
+
+</body>
+</html>

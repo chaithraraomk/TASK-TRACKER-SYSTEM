@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Project</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>Project Management</h1>
+  <button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+
+  <!-- ===== Create Project Section ===== -->
+  <section class="card">
+    <h2>Create New Project</h2>
+
+    <form id="projectForm">
+      <label>Project Name</label>
+      <input list="projectList" id="projectname" required>
+      <datalist id="projectList"></datalist>
+
+      <label>Deadline</label>
+      <input type="date" id="deadline" required>
+
+      <label>Priority</label>
+      <select id="priority" required>
+        <option value="">Select</option>
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+
+      <input type="submit" value="Create Project">
+    </form>
+
+    <p id="message"></p>
+  </section>
+
+  <!-- ===== Existing Projects ===== -->
+  <section class="card" style="margin-top:30px;">
+    <h2>Existing Projects</h2>
+
+    <table id="projectTable" border="1" cellpadding="10">
+      <thead>
+        <tr>
+          <th>Project Name</th>
+          <th>Deadline</th>
+          <th>Priority</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- ===== Edit Modal ===== -->
+  <div id="editModal" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%);
+    background:#fff; padding:20px; border:1px solid #000; z-index:1000;">
+
+    <h3>Edit Project</h3>
+
+    <form id="editForm">
+      <p><strong>Project:</strong> <span id="editProjectName"></span></p>
+
+      <label>Deadline</label>
+      <input type="date" id="editDeadline" required>
+
+      <label>Priority</label>
+      <select id="editPriority" required>
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+      </select>
+
+      <br><br>
+      <button type="submit">Save Changes</button>
+      <button type="button" onclick="closeModal()">Cancel</button>
+    </form>
+
+    <p id="editMessage"></p>
+  </div>
+
+</main>
+
+<script>
+/* ================== BASIC ================== */
+function goBack() {
+  window.location.href = 'index.html';
+}
+
+document.getElementById('logoutBtn').onclick = () => {
+  localStorage.clear();
+  alert('Logged out');
+  window.location.href = 'index.html';
+};
+
+const role = localStorage.getItem('role');
+const userid = localStorage.getItem('userid');
+
+if (!userid || !['admin','manager'].includes(role)) {
+  alert('Access Denied');
+  window.location.href = 'index.html';
+}
+
+/* ================== ELEMENTS ================== */
+const projectForm = document.getElementById('projectForm');
+const projectname = document.getElementById('projectname');
+const deadline = document.getElementById('deadline');
+const priority = document.getElementById('priority');
+const message = document.getElementById('message');
+const projectList = document.getElementById('projectList');
+
+const projectTableBody = document.querySelector('#projectTable tbody');
+const editModal = document.getElementById('editModal');
+const editProjectName = document.getElementById('editProjectName');
+const editDeadline = document.getElementById('editDeadline');
+const editPriority = document.getElementById('editPriority');
+const editMessage = document.getElementById('editMessage');
+
+let currentProject = null;
+
+/* ================== LOAD PROJECTS ================== */
+async function loadProjects() {
+  const res = await fetch('http://localhost:3000/project/list');
+  const projects = await res.json();
+
+  projectList.innerHTML = '';
+  projectTableBody.innerHTML = '';
+
+  projects.forEach(p => {
+    // datalist
+    const opt = document.createElement('option');
+    opt.value = p.projectname;
+    projectList.appendChild(opt);
+
+    // table
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.projectname}</td>
+      <td>${p.deadline ? p.deadline.split('T')[0] : ''}</td>
+      <td>${p.priority || ''}</td>
+      <td>
+        <button onclick="editProject(
+          '${p.projectname}',
+          '${p.deadline ? p.deadline.split('T')[0] : ''}',
+          '${p.priority}'
+        )">Edit</button>
+      </td>
+    `;
+    projectTableBody.appendChild(tr);
+  });
+}
+loadProjects();
+
+/* ================== CREATE PROJECT ================== */
+projectForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    projectname: projectname.value,
+    deadline: deadline.value,
+    priority: priority.value,
+    role,
+    loguser: userid
+  };
+
+  const res = await fetch('http://localhost:3000/project/create', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  message.style.color = result.success ? 'green' : 'red';
+  message.innerText = result.message;
+
+  if (result.success) {
+    projectForm.reset();
+    loadProjects();
+  }
+});
+
+/* ================== EDIT ================== */
+window.editProject = (name, d, p) => {
+  currentProject = name;
+  editProjectName.innerText = name;
+  editDeadline.value = d;
+  editPriority.value = p;
+  editMessage.innerText = '';
+  editModal.style.display = 'block';
+};
+
+function closeModal() {
+  editModal.style.display = 'none';
+}
+
+/* ================== UPDATE PROJECT ================== */
+document.getElementById('editForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    projectname: currentProject,
+    deadline: editDeadline.value,
+    priority: editPriority.value,
+    loguser: userid
+  };
+
+  const res = await fetch('http://localhost:3000/project/update', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  editMessage.style.color = result.success ? 'green' : 'red';
+  editMessage.innerText = result.message;
+
+  if (result.success) {
+    closeModal();
+    loadProjects();
+  }
+});
+</script>
+
+</body>
+</html>

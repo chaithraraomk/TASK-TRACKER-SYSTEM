@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Developer Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+
+<header>
+  <h1>Developer Dashboard</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+
+</header>
+
+<main>
+
+  <!-- TASKS COMPLETED -->
+  <section class="card">
+    <h2>✅ Tasks Completed</h2>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Task</th>
+          <th>Description</th>
+          <th>Time Spent</th>
+        </tr>
+      </thead>
+      <tbody id="completedBody">
+        <!-- Data inserted by JS -->
+      </tbody>
+    </table>
+  </section>
+
+  <!-- TASKS ASSIGNED -->
+  <section class="card">
+    <h2>📌 Tasks Assigned</h2>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Assignment</th>
+          <th>Assigned By</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody id="assignedBody">
+        <!-- Data inserted by JS -->
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<script>
+const userid = localStorage.getItem('userid');
+const role = localStorage.getItem('role');
+
+// BLOCK NON-DEVELOPERS
+if (role !== 'developer') {
+  alert('Access Denied');
+  window.location.href = 'index.html';
+}
+
+/* ---------------- TASKS COMPLETED ---------------- */
+fetch(`http://localhost:3000/developer/completed-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) return;
+
+    const body = document.getElementById('completedBody');
+
+    if (data.tasks.length === 0) {
+      body.innerHTML = `<tr><td colspan="4">No completed tasks</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      body.innerHTML += `
+        <tr>
+          <td>${new Date(t.date).toLocaleDateString()}</td>
+          <td>${t.tasks}</td>
+          <td>${t.description}</td>
+          <td>${t.timespent}</td>
+        </tr>
+      `;
+    });
+  });
+
+/* ---------------- TASKS ASSIGNED ---------------- */
+fetch(`http://localhost:3000/developer/assigned-tasks/${userid}`)
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) return;
+
+    const body = document.getElementById('assignedBody');
+
+    if (data.tasks.length === 0) {
+      body.innerHTML = `<tr><td colspan="3">No assignments yet</td></tr>`;
+      return;
+    }
+
+    data.tasks.forEach(t => {
+      body.innerHTML += `
+        <tr>
+          <td>${t.assignment}</td>
+          <td>${t.assignedby}</td>
+          <td>${new Date(t.deadline).toLocaleDateString()}</td>
+        </tr>
+      `;
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Team Leader - Assignment</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header>
+  <h1>TaskTracker - Team Leader Assignment</h1>
+
+  <button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Assign Task to Developer</h2>
+
+    <form id="assignForm">
+      <label>Assignment</label>
+      <textarea id="assignment" required></textarea>
+
+      <label>Assign to Developer</label>
+      <select id="assignedto" required>
+        <option value="">-- Select Developer --</option>
+      </select>
+
+      <label>Deadline</label>
+      <input type="date" id="deadline" required>
+
+      <input type="submit" value="Assign Task">
+    </form>
+
+    <p id="message"></p>
+  </section>
+</main>
+
+<script>
+/* ================= AUTH + LOGOUT ================= */
+const role = localStorage.getItem('role');
+const tl_id = localStorage.getItem('userid');
+
+if (role !== 'teamleader') {
+  alert('Access Denied!');
+  window.location.href = 'index.html';
+}
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.clear();
+  alert('Logged out successfully');
+  window.location.href = 'index.html';
+});
+
+function goBack() {
+  window.location.href = 'index.html';
+}
+
+/* ================= LOAD AVAILABLE DEVELOPERS ================= */
+async function loadDevelopers() {
+  const assignedto = document.getElementById('assignedto');
+
+  assignedto.innerHTML =
+    '<option value="">-- Select Developer --</option>';
+
+  const res = await fetch(
+    `http://localhost:3000/users/teamleader/${tl_id}/developers`
+  );
+  const data = await res.json();
+
+  if (data.success) {
+    data.users.forEach(dev => {
+      assignedto.innerHTML += `
+        <option value="${dev.userid}">${dev.name}</option>
+      `;
+    });
+  }
+}
+
+loadDevelopers();
+
+/* ================= SUBMIT ASSIGNMENT ================= */
+document.getElementById('assignForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const res = await fetch('http://localhost:3000/tl-assignment/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tl_id,
+      assignment: assignment.value,
+      assignedto: assignedto.value,
+      deadline: deadline.value
+    })
+  });
+
+  const data = await res.json();
+
+  message.innerText = data.message;
+  message.style.color = data.success ? 'green' : 'red';
+
+  if (data.success) {
+    assignForm.reset();
+    loadDevelopers(); // 🔥 refresh list (busy dev removed)
+  }
+});
+</script>
+
+</body>
+</html>

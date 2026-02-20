@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #007bff;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    section {
+      margin: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    .section-title {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+      color: #333;
+    }
+  </style>
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+<header>
+  <h1>Manager Dashboard</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+<button onclick="location.href='manager-report.html'">
+  Daily Report
+</button>
+<button onclick="location.href='manager-weekly-report.html'">
+  weekly Report
+</button>
+</header>
+
+<main>
+  <section id="completedTasksSection">
+    <div class="section-title">🔥 All Tasks Completed (Dev + TL)</div>
+    <table id="completedTasksTable">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Date</th>
+          <th>Task</th>
+          <th>Time Spent</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="assignedDevSection">
+    <div class="section-title">📌 Assignments to Developers</div>
+    <table id="assignedDevTable">
+      <thead>
+        <tr>
+          <th>Developer</th>
+          <th>Assignment</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section id="assignedTlSection">
+    <div class="section-title">📌 Assignments to Team Leaders</div>
+    <table id="assignedTlTable">
+      <thead>
+        <tr>
+          <th>Team Leader</th>
+          <th>Assignment</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  // Role Blocking
+  const role = localStorage.getItem('role'); // assuming you store role in localStorage
+  const userid = localStorage.getItem('userid'); // manager ID
+  if(role !== 'manager'){
+    alert('Access Denied');
+    window.location.href = 'index.html';
+  }
+
+  // Fetch All Completed Tasks
+  fetch('http://localhost:3000/manager/completed-tasks')
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        const tbody = document.querySelector('#completedTasksTable tbody');
+        tbody.innerHTML = '';
+        data.tasks.forEach(task => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${task.username}</td>
+            <td>${task.role}</td>
+            <td>${task.date}</td>
+            <td>${task.tasks}</td>
+            <td>${task.timespent}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    });
+
+  // Fetch Assignments to Developers
+  fetch(`http://localhost:3000/manager/assigned-developers/${userid}`)
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        const tbody = document.querySelector('#assignedDevTable tbody');
+        tbody.innerHTML = '';
+        data.tasks.forEach(task => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${task.name}</td>
+            <td>${task.assignment}</td>
+            <td>${task.deadline}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    });
+
+  // Fetch Assignments to Team Leaders
+  fetch(`http://localhost:3000/manager/assigned-teamleaders/${userid}`)
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        const tbody = document.querySelector('#assignedTlTable tbody');
+        tbody.innerHTML = '';
+        data.tasks.forEach(task => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${task.name}</td>
+            <td>${task.assignment}</td>
+            <td>${task.deadline}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    });
+</script>
+</body>
+</html>

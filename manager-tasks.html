@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manager - Create Task</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+
+<header>
+  <h1>TaskTracker - Manager Panel</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Create New Task</h2>
+
+    <form id="taskForm">
+      <label>Project Name</label>
+      <select id="projectname" required>
+      <option value="">Select Project</option>
+      </select>
+
+      <label>Task</label>
+      <input type="text" id="tasks" required>
+
+      <label>Deadline</label>
+      <input type="date" id="deadline" required>
+
+      <label>Priority</label>
+      <select id="priority" required>
+        <option value="">Select</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+
+      <input type="submit" value="Create Task">
+    </form>
+
+    <p id="message"></p>
+  </section>
+</main>
+
+<script>
+const role = localStorage.getItem('role');
+
+// BLOCK non-managers
+if (role !== 'manager') {
+  alert('Access Denied! Managers only.');
+  window.location.href = 'login.html';
+}
+
+async function loadProjects() {
+  const res = await fetch('http://localhost:3000/projects');
+  const data = await res.json();
+
+  if (data.success) {
+    const select = document.getElementById('projectname');
+    data.projects.forEach(p => {
+      const option = document.createElement('option');
+      option.value = p.projectname;
+      option.textContent = p.projectname;
+      select.appendChild(option);
+    });
+  }
+}
+
+loadProjects();
+
+document.getElementById('taskForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const projectname = document.getElementById('projectname').value;
+  const tasks = document.getElementById('tasks').value;
+  const deadline = document.getElementById('deadline').value;
+  const priority = document.getElementById('priority').value;
+
+  const res = await fetch('http://localhost:3000/create-task', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      projectname,
+      tasks,
+      deadline,
+      priority,
+      role
+    })
+  });
+
+  const data = await res.json();
+  const msg = document.getElementById('message');
+
+  msg.style.color = data.success ? 'green' : 'red';
+  msg.innerText = data.message;
+
+  if (data.success) document.getElementById('taskForm').reset();
+});
+</script>
+
+</body>
+</html>

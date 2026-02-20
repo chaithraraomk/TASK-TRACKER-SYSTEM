@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskTracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; 
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+
+<body>
+
+<header>
+  <h1>TaskTracker</h1><button id="registerBtn">
+  Register
+</button>
+
+  <nav>
+      <button id="projectBtn" >Project </button>
+      <button id="taskBtn">Tasks</button>
+      <button id="assignmentBtn">Assignment</button>
+      <button id="taskEntryBtn">DailyEntry</button>
+      <button id="tlAssignmentBtn">Assignment</button>
+      <button id="logoutBtn">Logout</button>
+<button id="dashboardBtn" > Dashboard</button>
+
+  </nav>
+</header>
+
+<main>
+
+  <!-- Hero Section -->
+  <section class="card">
+    <h2>Welcome to TaskTracker</h2>
+    <p>Organize your tasks, manage projects, and boost your productivity all in one place. TaskTracker helps you stay on top of your work effortlessly.</p>
+    <div style="text-align:center; margin-top:20px;">
+      <a href="login.html" class="btn">GET STARTED !</a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="card">
+    <h2>Features</h2>
+    <div class="feature-list">
+      <p>✅ Manage and track tasks with ease</p>
+      <p>✅ Assign tasks and monitor progress</p>
+      <p>✅ Set project deadlines and priorities</p>
+      <p>✅ Visualize your productivity trends</p>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="card">
+    <h2>Why TaskTracker?</h2>
+    <p>TaskTracker is designed for both individuals and teams. Stay organized, meet deadlines, and achieve your goals efficiently. Your productivity companion is just a click away!</p>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2025 TaskTracker. All Rights Reserved.</p>
+</footer>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+  const role = localStorage.getItem('role');
+  const name = localStorage.getItem('name');
+
+  // BUTTON REFERENCES
+  const projectBtn = document.getElementById('projectBtn');
+  const taskBtn = document.getElementById('taskBtn');
+  const assignmentBtn = document.getElementById('assignmentBtn');
+  const taskEntryBtn = document.getElementById('taskEntryBtn');
+  const tlAssignmentBtn = document.getElementById('tlAssignmentBtn');
+  const dashboardBtn = document.getElementById('dashboardBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const registerBtn = document.getElementById('registerBtn');
+
+  // HIDE ALL BY DEFAULT
+  [
+    projectBtn,
+    taskBtn,
+    assignmentBtn,
+    taskEntryBtn,
+    tlAssignmentBtn,
+    dashboardBtn,
+    logoutBtn,
+    registerBtn 
+  ].forEach(btn => {
+    if (btn) btn.style.display = 'none';
+  });
+
+// NOT LOGGED IN
+if (!role) {
+  logoutBtn.style.display = 'none';
+  return;
+}
+
+// LOGGED IN → SHOW LOGOUT
+logoutBtn.style.display = 'inline-block';
+
+
+  // DASHBOARD (ALL ROLES)
+  dashboardBtn.style.display = 'inline-block';
+
+  // ADMIN / MANAGER
+  if (role === 'admin' || role === 'manager') {
+    projectBtn.style.display = 'inline-block';
+  }
+
+  // MANAGER
+  if (role === 'manager') {
+    taskBtn.style.display = 'inline-block';
+    assignmentBtn.style.display = 'inline-block';
+  }
+
+  // DEV / TL
+  if (role === 'developer' || role === 'teamleader') {
+    taskEntryBtn.style.display = 'inline-block';
+  }
+
+  // TEAM LEADER
+  if (role === 'teamleader') {
+    tlAssignmentBtn.style.display = 'inline-block';
+  }
+  // ADMIN ONLY → SHOW REGISTER
+if (role === 'admin') {
+  registerBtn.style.display = 'inline-block';
+}
+
+
+  // ================= CLICK EVENTS =================
+
+  projectBtn.onclick = () => location.href = 'project.html';
+  taskBtn.onclick = () => location.href = 'manager-tasks.html';
+  assignmentBtn.onclick = () => location.href = 'manager-assignment.html';
+  taskEntryBtn.onclick = () => location.href = 'task-entry.html';
+  tlAssignmentBtn.onclick = () => location.href = 'tl-assignment.html';
+
+  // DASHBOARD ROUTING
+  dashboardBtn.onclick = () => {
+    switch (role) {
+      case 'developer':
+        location.href = 'developer-dashboard.html';
+        break;
+      case 'teamleader':
+        location.href = 'teamleader-dashboard.html';
+        break;
+      case 'manager':
+        location.href = 'manager-dashboard.html';
+        break;
+      case 'admin':
+        location.href = 'admin-dashboard.html';
+        break;
+    }
+  };
+
+  // REGISTER (ADMIN ONLY)
+  registerBtn.onclick = () => {
+    if (role !== 'admin' || name.toLowerCase() !== 'chaithra') {
+      alert('Access denied: Admin only');
+      return;
+    }
+    location.href = 'register.html';
+  };
+
+  // LOGOUT
+  logoutBtn.onclick = () => {
+    localStorage.clear();
+    alert('Logged out successfully');
+    location.href = 'index.html';
+  };
+
+});
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - TaskTracker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+
+<header>
+  <h1>TaskTracker - Login</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+</header>
+
+<main>
+  <section class="card">
+    <h2>User Login</h2>
+    <form id="loginForm">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" placeholder="Enter your name" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="Enter your password" required>
+
+      <input type="submit" value="Login">
+    </form>
+    <p id="message" style="text-align:center; margin-top:15px;"></p>
+  </section>
+</main>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById('name').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const messageEl = document.getElementById('message');
+
+  try {
+    const res = await fetch('http://localhost:3000/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, password })
+    });
+
+    const data = await res.json();
+    console.log('Server response:', data);
+
+    if (data.success) {
+      // Save user info
+      localStorage.setItem('role', data.role);
+      localStorage.setItem('userid', data.userid);
+      localStorage.setItem('name', data.name.trim());
+
+
+      messageEl.style.color = 'green';
+      messageEl.innerText = `Welcome ${data.role}! Redirecting...`;
+
+      // Redirect to role-specific dashboard
+      let redirectUrl = 'index.html';
+      if (data.role === 'developer') redirectUrl = '/public/developer-dashboard.html';
+      else if (data.role === 'teamleader') redirectUrl = '/public/teamleader-dashboard.html';
+      else if (data.role === 'manager') redirectUrl = '/public/manager-dashboard.html';
+      else if (data.role === 'admin') redirectUrl = '/public/admin-dashboard.html';
+
+      setTimeout(() => {
+        window.location.href = redirectUrl;
+      }, 2000);
+
+    } else {
+      messageEl.style.color = 'red';
+      messageEl.innerText = data.message;
+    }
+
+  } catch(err) {
+    console.error('Fetch error:', err);
+    messageEl.style.color = 'red';
+    messageEl.innerText = 'Cannot reach server. Is it running?';
+  }
+});
+</script>
+
+</body>
+</html>

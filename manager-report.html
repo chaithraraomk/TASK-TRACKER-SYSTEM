@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Work Report</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+    table td {
+  color: #e8ecff;        /* soft light blue */
+}
+
+table th {
+  background: #1f2937;  /* dark slate */
+  color: #ffffff;
+}
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #27304f, #020f20);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #1e293b;
+}
+
+
+  </style>
+</head>
+<body>
+
+<h2>Daily Employee Work Report</h2>
+<button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+<label>Select Date:</label>
+<input type="date" id="reportDate">
+<button onclick="loadReport()">View Report</button>
+
+<table>
+  <thead>
+    <tr>
+      <th>Employee Name</th>
+      <th>Role</th>
+      <th>Total Hours</th>
+      <th>Completed Tasks</th>
+      <th>Pending Tasks</th>
+    </tr>
+  </thead>
+  <tbody id="reportBody"></tbody>
+</table>
+
+<script src="js/manager-report.js"></script>
+<script>function goBack() {
+  window.location.href = 'index.html';
+}</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #dc3545;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    section {
+      margin: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #dc3545;
+      color: white;
+    }
+    .section-title {
+      font-size: 1.2em;
+      margin-bottom: 10px;
+      color: #333;
+    }
+  </style>
+</head>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (!logoutBtn) return; // button not on this page
+
+  logoutBtn.addEventListener('click', function () {
+    localStorage.clear();
+    alert('Logged out successfully');
+    window.location.href = 'index.html';
+  });
+});
+</script>
+
+<body>
+<header>
+  <h1>Admin Dashboard</h1><button class="back-btn" onclick="goBack()">⬅ Back to Home</button>
+  <button id="logoutBtn" >Logout</button>
+<script>
+function goBack() {
+  window.location.href = 'index.html';
+}
+</script>
+
+</header>
+
+<main>
+  <!-- All Completed Tasks -->
+  <section id="completedTasksSection">
+    <div class="section-title">🔥 All Completed Tasks (Dev + TL)</div>
+    <table id="completedTasksTable">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Date</th>
+          <th>Task</th>
+          <th>Time Spent</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- All Assignments -->
+  <section id="allAssignmentsSection">
+    <div class="section-title">📌 All Assignments (Dev + TL)</div>
+    <table id="allAssignmentsTable">
+      <thead>
+        <tr>
+          <th>Assignee</th>
+          <th>Role</th>
+          <th>Assignment</th>
+          <th>Deadline</th>
+          <th>Assigned By</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- All Tasks Assigned by Managers and Team Leaders -->
+  <section id="allTasksAssignedSection">
+    <div class="section-title">📌 All Tasks Assigned by Managers & Team Leaders</div>
+    <table id="allTasksAssignedTable">
+      <thead>
+        <tr>
+          <th>Assigned By</th>
+          <th>Role</th>
+          <th>Assignee</th>
+          <th>Assignment</th>
+          <th>Deadline</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+  // Role Blocking
+  const role = localStorage.getItem('role'); // assuming you store role in localStorage
+  if(role !== 'admin'){
+    alert('Access Denied');
+    window.location.href = 'index.html';
+  }
+
+  // ================== Completed Tasks ==================
+fetch('http://localhost:3000/admin/completed-tasks')
+  .then(res => res.json())
+  .then(data => {
+    const tbody = document.querySelector('#completedTasksTable tbody');
+    tbody.innerHTML = '';
+
+    [...data.devTasks, ...data.tlTasks].forEach(task => {
+      const tr = `
+        <tr>
+          <td>${task.username}</td>
+          <td>${task.role}</td>
+          <td>${task.date.split('T')[0]}</td>
+          <td>${task.tasks}</td>
+          <td>${task.timespent}</td>
+        </tr>
+      `;
+      tbody.innerHTML += tr;
+    });
+  });
+
+  // ================== All Assignments ==================
+  fetch('http://localhost:3000/admin/all-assignments')
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        const tbody = document.querySelector('#allAssignmentsTable tbody');
+        tbody.innerHTML = '';
+        data.tasks.forEach(task => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${task.assignee}</td>
+            <td>${task.role}</td>
+            <td>${task.assignment}</td>
+            <td>${task.deadline}</td>
+            <td>${task.assignedBy}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    });
+
+  // ================== All Tasks Assigned by Managers & TL ==================
+  fetch('http://localhost:3000/admin/all-tasks-assigned')
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        const tbody = document.querySelector('#allTasksAssignedTable tbody');
+        tbody.innerHTML = '';
+        data.tasks.forEach(task => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${task.assignedBy}</td>
+            <td>${task.assignerRole}</td>
+            <td>${task.assignee}</td>
+            <td>${task.assignment}</td>
+            <td>${task.deadline}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+    });
+</script>
+</body>
+</html>
